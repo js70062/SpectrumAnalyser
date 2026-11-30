@@ -21,7 +21,7 @@ A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo 
 2. Scroll down to the **Additional Repositories** section at the bottom of the page.
 3. Paste the following repository URL and click **Apply**:
    ```text
-   https://://githubusercontent.com/js70062/SpectrumAnalyser/main/repo.xml
+   https://raw.githubusercontent.com/js70062/SpectrumAnalyser/main/repo.xml
    ```
 4. Find **Spectrum Analyser** in the plugin list, tick the checkbox to enable it, click **Apply**, and restart Lyrion when prompted.
 
