@@ -4,12 +4,12 @@
     <title lang="EN">Justin Stringfellow's Lyrion Plugins</title>
   </details>
   <plugins>
-    <plugin name="SpectrumAnalyser" version="2.0.1" minTarget="8.0" maxTarget="*">
+    <plugin name="SpectrumAnalyser" version="2.0.2" minTarget="8.0" maxTarget="*">
       <title lang="EN">Spectrum Analyser</title>
       <desc lang="EN">Real-time 4K web spectrum analyser, live oscilloscope, and stereo VFD level meter.</desc>
       <creator>Justin Stringfellow</creator>
-      <url>https://raw.githubusercontent.com/js70062/SpectrumAnalyser/main/SpectrumAnalyser-2.0.1.zip</url>
-      <sha>d77e302becab92d2b5fdb91683b0cb5cfef047ef</sha>
+      <url>https://raw.githubusercontent.com/js70062/SpectrumAnalyser/main/SpectrumAnalyser-2.0.2.zip</url>
+      <sha>560a2a43f6cd6267c522c0b17fbf64c0d506ed1c</sha>
     </plugin>
   </plugins>
 </extensions>
