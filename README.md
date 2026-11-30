@@ -5,6 +5,9 @@ A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo 
 **Author:** Justin Stringfellow  
 **Version:** 2.0.1
 
+
+![Spectrum Analyser Stacked Stereo View](screenshot.png)
+
 ## Features
 - **Studio RTA Calibration & Advanced Tuning:** 16,384-point FFT with logarithmic scaling (45 Hz – 16 kHz), configurable transient smoothing, spectral tilt (dB/octave), noise floor, ceiling headroom, and latency sync offset.
 - **True Stereo Split & Unified Butterfly:** View independent Left and Right channel visualisations (**Side-by-Side** or **Stacked**), or combine with **Mirror Butterfly** so Left and Right channels form the two wings of a single symmetrical butterfly.
