@@ -6,7 +6,6 @@ A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo 
 **Version:** 2.0.2
 
 
-![Spectrum Analyser Stacked Stereo View](screenshot.png)
 
 ## Features
 - **Studio RTA Calibration & Advanced Tuning:** 16,384-point FFT with logarithmic scaling (45 Hz – 16 kHz), configurable transient smoothing, spectral tilt (dB/octave), noise floor, ceiling headroom, and latency sync offset.
