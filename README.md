@@ -34,11 +34,11 @@ A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo 
 
 ## Screenshots
 
-### Screenshot 2026 11 30 232715
-![Screenshot 2026 11 30 232715](Screenshot 2026-11-30 232715.png)
+### Screenshot 1
+![Spectrum Analyser Screenshot 1](Screenshot%202026-11-30%20232715.png)
 
-### Screenshot 2026 11 30 233524
-![Screenshot 2026 11 30 233524](Screenshot 2026-11-30 233524.png)
+### Screenshot 2
+![Spectrum Analyser Screenshot 2](Screenshot%202026-11-30%20233524.png)
 
-### Screenshot 2026 11 30 234048
-![Screenshot 2026 11 30 234048](Screenshot 2026-11-30 234048.png)
+### Screenshot 3
+![Spectrum Analyser Screenshot 3](Screenshot%202026-11-30%20234048.png)
