@@ -15,3 +15,17 @@ A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo 
 - **Visual Modes & Overlays:** Live time-domain **Oscilloscope** (overlaid or standalone), **Stereo VFD Meters** (Vertical or Horizontal), and a bass-reactive **Starfield**.
 - **Custom Presets & Persistence:** Save, load, and delete custom named presets, or store a personal default snapshot on the Lyrion server.
 - **Transport, Millisecond Timer & Dock/Undock:** Integrated Previous/Play-Pause/Next controls, click-to-seek bar, millisecond timestamp (`MM:SS.mmm`), fullscreen, and smart dock/undock pop-out window.
+
+## Installation (1-Click Repository)
+1. Open your **Lyrion Music Server** web interface and go to **Settings > Manage Plugins**.
+2. Scroll down to the **Additional Repositories** section at the bottom of the page.
+3. Paste the following repository URL and click **Apply**:
+   ```text
+   https://://githubusercontent.com/js70062/SpectrumAnalyser/main/repo.xml
+   ```
+4. Find **Spectrum Analyser** in the plugin list, tick the checkbox to enable it, click **Apply**, and restart Lyrion when prompted.
+
+## Usage
+1. Start playing music on any Lyrion / Squeezelite player.
+2. Open **Extras > Spectrum Analyser** in the Lyrion web menu.
+3. Click the **Settings ()** icon in the bottom bar to choose themes, presets, stereo split modes, VFD meters, or advanced DSP tuning.
