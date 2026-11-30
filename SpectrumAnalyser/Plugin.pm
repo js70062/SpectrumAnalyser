@@ -1,0 +1,185 @@
+package Plugins::SpectrumAnalyser::Plugin;
+
+use strict;
+use base qw(Slim::Plugin::Base);
+use Slim::Utils::Log;
+use Slim::Utils::Misc;
+use Slim::Utils::Prefs;
+use Slim::Web::Pages;
+use Slim::Web::HTTP;
+use JSON::XS::VersionOneAndTwo;
+use Plugins::SpectrumAnalyser::Settings;
+
+my $prefs = preferences('plugin.spectrumanalyser');
+
+$prefs->init({
+    theme        => 'cyan_purple',
+    bgMode       => 'charcoal',
+    numBars      => '64',
+    showPeaks    => 1,
+    peakSpeed    => 'medium',
+    mirrorMode   => 0,
+    stereoSplit  => 'off',
+    showScope    => 0,
+    showStars    => 0,
+    vuMode       => 'off',
+    showSpectrum => 1,
+    autoHide     => 0,
+    showCover    => 1,
+    showGrid     => 1,
+    syncOffset   => '0.30',
+    smoothing    => '0.08',
+    tiltDb       => '3.5',
+    minDb        => '-85',
+    maxDb        => '-12',
+    customC1     => '#ff007f',
+    customC2     => '#7928ca',
+    customC3     => '#00dfd8',
+    hdArt        => 1,
+});
+
+sub getDisplayName { return 'PLUGIN_SPECTRUM_ANALYSER'; }
+
+sub initPlugin {
+    my $class = shift;
+    $class->SUPER::initPlugin(@_);
+    Plugins::SpectrumAnalyser::Settings->new();
+    Slim::Web::Pages->addPageLinks('plugins', { 'PLUGIN_SPECTRUM_ANALYSER' => 'plugins/SpectrumAnalyser/index.html' });
+    Slim::Web::Pages->addPageFunction('plugins/SpectrumAnalyser/index.html', \&handleWebIndex);
+    Slim::Web::Pages->addPageFunction('plugins/SpectrumAnalyser/save_prefs.json', \&handleSavePrefs);
+    Slim::Web::Pages->addPageFunction('plugins/SpectrumAnalyser/save_presets.json', \&handleSavePresets);
+    Slim::Web::Pages->addPageFunction('plugins/SpectrumAnalyser/save_default.json', \&handleSaveDefault);
+    Slim::Web::Pages->addPageFunction('plugins/SpectrumAnalyser/status.json', \&handleStatus);
+    Slim::Web::Pages->addRawFunction('plugins/SpectrumAnalyser/stream', \&handleAudioStream);
+}
+
+sub resolveClient {
+    my ($client, $playerId) = @_;
+    return $client if $client;
+    if ($playerId) {
+        $playerId =~ s/%25/%/gi;
+        $playerId =~ s/%3A/:/gi;
+        my $c = Slim::Player::Client::getClient($playerId);
+        return $c if $c;
+    }
+    for my $c (Slim::Player::Client::clients()) { return $c if $c->isPlaying(); }
+    my @all = Slim::Player::Client::clients();
+    return shift(@all);
+}
+
+sub handleWebIndex {
+    my ($client, $params) = @_;
+    $client = resolveClient($client, $params->{player});
+    $params->{player} = $client->id if $client;
+    return Slim::Web::HTTP::filltemplatefile('plugins/SpectrumAnalyser/index.html', $params);
+}
+
+sub handleSavePresets {
+    my ($client, $params, $callback, $httpClient, $response) = @_;
+    $prefs->set('userPresets', $params->{data}) if defined $params->{data};
+    $response->header('Content-Type' => 'application/json');
+    my $raw = $prefs->get('userPresets') || '{}';
+    my $json = encode_json({ ok => 1, userPresets => decode_json($raw) });
+    $callback->($client, $params, \$json, $httpClient, $response);
+}
+
+sub handleSaveDefault {
+    my ($client, $params, $callback, $httpClient, $response) = @_;
+    my %snap;
+    for my $k (qw(theme bgMode numBars peakSpeed vuMode syncOffset smoothing tiltDb minDb maxDb customC1 customC2 customC3 stereoSplit)) {
+        $snap{$k} = $prefs->get($k) if defined $prefs->get($k);
+    }
+    for my $b (qw(showPeaks mirrorMode showScope showStars showSpectrum autoHide showCover showGrid hdArt)) {
+        $snap{$b} = $prefs->get($b) ? 1 : 0;
+    }
+    $prefs->set('userDefault', encode_json(\%snap));
+    $response->header('Content-Type' => 'application/json');
+    my $json = encode_json({ ok => 1, userDefault => \%snap });
+    $callback->($client, $params, \$json, $httpClient, $response);
+}
+
+sub handleSavePrefs {
+    my ($client, $params, $callback, $httpClient, $response) = @_;
+    for my $k (qw(theme bgMode numBars peakSpeed vuMode syncOffset smoothing tiltDb minDb maxDb customC1 customC2 customC3 stereoSplit)) {
+        $prefs->set($k, $params->{$k}) if defined $params->{$k};
+    }
+    for my $b (qw(showPeaks mirrorMode showScope showStars showSpectrum autoHide showCover showGrid hdArt)) {
+        $prefs->set($b, $params->{$b} ? 1 : 0) if defined $params->{$b};
+    }
+    $response->header('Content-Type' => 'application/json');
+    my $json = encode_json({ ok => 1 });
+    $callback->($client, $params, \$json, $httpClient, $response);
+}
+
+sub handleStatus {
+    my ($client, $params, $callback, $httpClient, $response) = @_;
+    $client = resolveClient($client, $params->{player});
+    my $cfg = {
+        theme        => $prefs->get('theme')      || 'cyan_purple',
+        bgMode       => $prefs->get('bgMode')     || 'charcoal',
+        numBars      => int($prefs->get('numBars') || 64),
+        peakSpeed    => $prefs->get('peakSpeed')  || 'medium',
+        vuMode       => $prefs->get('vuMode')     || 'off',
+        syncOffset   => ($prefs->get('syncOffset') // 0.30) + 0,
+        smoothing    => ($prefs->get('smoothing')  // 0.08) + 0,
+        tiltDb       => ($prefs->get('tiltDb')     // 3.5)  + 0,
+        minDb        => ($prefs->get('minDb')      // -85)  + 0,
+        maxDb        => ($prefs->get('maxDb')      // -12)  + 0,
+        customC1     => $prefs->get('customC1')   || '#ff007f',
+        customC2     => $prefs->get('customC2')   || '#7928ca',
+        customC3     => $prefs->get('customC3')   || '#00dfd8',
+        hdArt        => ($prefs->get('hdArt') // 1) ? 1 : 0,
+        showPeaks    => $prefs->get('showPeaks')    ? 1 : 0,
+        mirrorMode   => $prefs->get('mirrorMode')   ? 1 : 0,
+        stereoSplit  => $prefs->get('stereoSplit')  || 'off',
+        showScope    => $prefs->get('showScope')    ? 1 : 0,
+        showStars    => $prefs->get('showStars')    ? 1 : 0,
+        showSpectrum => ($prefs->get('showSpectrum') // 1) ? 1 : 0,
+        autoHide     => $prefs->get('autoHide')     ? 1 : 0,
+        showCover    => $prefs->get('showCover')    ? 1 : 0,
+        showGrid     => $prefs->get('showGrid')     ? 1 : 0,
+        userDefault  => ($prefs->get('userDefault') ? decode_json($prefs->get('userDefault')) : undef),
+        userPresets  => ($prefs->get('userPresets') ? decode_json($prefs->get('userPresets')) : {}),
+    };
+    my $data = { playing => 0, player => $client ? $client->id : '', config => $cfg };
+    if ($client && $client->playingSong() && $client->isPlaying()) {
+        my $t = $client->playingSong()->track();
+        $data = {
+            playing => 1, player => $client->id, id => $t->id,
+            title => $t->title || 'Unknown Title', artist => $t->artistName || 'Unknown Artist', album => (eval { $t->album->title } || ''),
+            coverid => (eval { $t->coverid } || ''),
+            position => Slim::Player::Source::songTime($client) || 0,
+            duration => $t->secs || 0, nextId => (eval {
+                my $idx = Slim::Player::Source::playingSongIndex($client);
+                my $nt = Slim::Player::Playlist::song($client, $idx + 1);
+                $nt = Slim::Schema->objectForUrl($nt) if ($nt && !ref($nt));
+                $nt ? $nt->id : '';
+            } || ''), config => $cfg,
+        };
+    }
+    $response->header('Content-Type' => 'application/json');
+    my $json = encode_json($data);
+    $callback->($client, $params, \$json, $httpClient, $response);
+}
+
+sub handleAudioStream {
+    my ($httpClient, $response) = @_;
+    my ($playerId) = $response->request->uri =~ /player=([^&]+)/;
+    $playerId =~ s/%3A/:/gi if $playerId;
+    my $client = resolveClient(undef, $playerId);
+    my ($tid) = $response->request->uri =~ /track_id=([0-9]+)/;
+    my $t = $tid ? eval { Slim::Schema->find('Track', $tid) } : undef;
+    $t = $client->playingSong()->track() if (!$t && $client && $client->playingSong());
+    if ($t) {
+        my $fp = Slim::Utils::Misc::pathFromFileURL($t->url);
+        if ($fp && -e $fp) {
+            Slim::Web::HTTP::sendStreamingFile($httpClient, $response, $t->content_type, $fp);
+            return;
+        }
+    }
+    $response->code(404);
+    $response->header('Content-Type' => 'text/plain');
+    Slim::Web::HTTP::addHTTPLength($response, 9);
+    $httpClient->send_response($response, \"Not Found");
+}
+1;

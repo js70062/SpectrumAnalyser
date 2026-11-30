@@ -1,0 +1,49 @@
+[% PROCESS settings/header.html %]
+    [% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_THEME" desc="" %]
+        <select class="stdedit" name="pref_theme" id="pref_theme">
+            <option [% IF prefs.pref_theme == "custom" %]selected[% END %] value="custom">Custom 3-Colour Gradient</option>
+            <option [% IF prefs.pref_theme == "album_art" %]selected[% END %] value="album_art">Album Art Reveal (Scaled)</option>
+            <option [% IF prefs.pref_theme == "album_art_tiled" %]selected[% END %] value="album_art_tiled">Album Art Reveal (Tiled)</option>
+            <option [% IF prefs.pref_theme == "dsotm" %]selected[% END %] value="dsotm">Dark Side of the Moon (Prism Rainbow)</option>
+            <option [% IF prefs.pref_theme == "cyan_purple" %]selected[% END %] value="cyan_purple">Cyan to Purple</option>
+            <option [% IF prefs.pref_theme == "classic_vu" %]selected[% END %] value="classic_vu">Classic VU (Green / Yellow / Red)</option>
+            <option [% IF prefs.pref_theme == "fire" %]selected[% END %] value="fire">Sunset Fire (Red / Orange / Gold)</option>
+            <option [% IF prefs.pref_theme == "matrix" %]selected[% END %] value="matrix">Emerald / Matrix Green</option>
+            <option [% IF prefs.pref_theme == "ice" %]selected[% END %] value="ice">Ice Blue / White</option>
+        </select>
+    [% END %]
+        [% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_BG" desc="" %]
+        <select class="stdedit" name="pref_bgMode" id="pref_bgMode">
+            <option [% IF prefs.pref_bgMode == "charcoal" %]selected[% END %] value="charcoal">Studio Charcoal</option>
+            <option [% IF prefs.pref_bgMode == "oled" %]selected[% END %] value="oled">OLED Pitch Black</option>
+            <option [% IF prefs.pref_bgMode == "midnight" %]selected[% END %] value="midnight">Deep Midnight Navy</option>
+            <option [% IF prefs.pref_bgMode == "art_blur" %]selected[% END %] value="art_blur">Blurred Album Art</option>
+            <option [% IF prefs.pref_bgMode == "art_tiled" %]selected[% END %] value="art_tiled">Blurred Album Art (Tiled)</option>
+        </select>
+    [% END %]
+[% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_BARS" desc="" %]
+        <select class="stdedit" name="pref_numBars" id="pref_numBars">
+            <option [% IF prefs.pref_numBars == "32" %]selected[% END %] value="32">32 Bars (Wide)</option>
+            <option [% IF prefs.pref_numBars == "64" %]selected[% END %] value="64">64 Bars (Balanced)</option>
+            <option [% IF prefs.pref_numBars == "96" %]selected[% END %] value="96">96 Bars (Detailed)</option>
+            <option [% IF prefs.pref_numBars == "128" %]selected[% END %] value="128">128 Bars (High Detail)</option>
+            <option [% IF prefs.pref_numBars == "192" %]selected[% END %] value="192">192 Bars (Ultra Detail)</option>
+            <option [% IF prefs.pref_numBars == "256" %]selected[% END %] value="256">256 Bars (4K Studio RTA)</option>
+            <option [% IF prefs.pref_numBars == "384" %]selected[% END %] value="384">384 Bars (4K Fine)</option>
+            <option [% IF prefs.pref_numBars == "512" %]selected[% END %] value="512">512 Bars (4K Ultra Fine)</option>
+            <option [% IF prefs.pref_numBars == "768" %]selected[% END %] value="768">768 Bars (4K Pinstripe)</option>
+            <option [% IF prefs.pref_numBars == "1024" %]selected[% END %] value="1024">1024 Bars (4K Pixel Limit)</option>
+            <option [% IF prefs.pref_numBars == "2048" %]selected[% END %] value="2048">Continuous Curve (Gapless 4K)</option>
+        </select>
+    [% END %]
+        [% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_SPECTRUM" desc="" %]<input type="checkbox" name="pref_showSpectrum" id="pref_showSpectrum" value="1" [% IF prefs.pref_showSpectrum %]checked[% END %] />[% END %]
+[% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_PEAKS" desc="" %]<input type="checkbox" name="pref_showPeaks" id="pref_showPeaks" value="1" [% IF prefs.pref_showPeaks %]checked[% END %] />[% END %]
+    [% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_PEAK_SPEED" desc="" %]<select class="stdedit" name="pref_peakSpeed" id="pref_peakSpeed"><option [% IF prefs.pref_peakSpeed == "slow" %]selected[% END %] value="slow">Slow Float</option><option [% IF prefs.pref_peakSpeed == "medium" %]selected[% END %] value="medium">Medium</option><option [% IF prefs.pref_peakSpeed == "fast" %]selected[% END %] value="fast">Fast Drop</option></select>[% END %]
+    [% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_COVER" desc="" %]<input type="checkbox" name="pref_showCover" id="pref_showCover" value="1" [% IF prefs.pref_showCover %]checked[% END %] />[% END %]
+    [% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_GRID" desc="" %]<input type="checkbox" name="pref_showGrid" id="pref_showGrid" value="1" [% IF prefs.pref_showGrid %]checked[% END %] />[% END %]
+    [% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_OFFSET" desc="" %]<input type="text" class="stdedit" name="pref_syncOffset" id="pref_syncOffset" size="6" value="[% prefs.pref_syncOffset || '0.30' %]" />[% END %]
+    [% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_SMOOTHING" desc="" %]<input type="text" class="stdedit" name="pref_smoothing" id="pref_smoothing" size="6" value="[% prefs.pref_smoothing || '0.08' %]" />[% END %]
+    [% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_TILT" desc="" %]<input type="text" class="stdedit" name="pref_tiltDb" id="pref_tiltDb" size="6" value="[% prefs.pref_tiltDb || '3.5' %]" />[% END %]
+    [% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_MINDB" desc="" %]<input type="text" class="stdedit" name="pref_minDb" id="pref_minDb" size="6" value="[% prefs.pref_minDb || '-85' %]" />[% END %]
+    [% WRAPPER setting title="PLUGIN_SPECTRUM_ANALYSER_MAXDB" desc="" %]<input type="text" class="stdedit" name="pref_maxDb" id="pref_maxDb" size="6" value="[% prefs.pref_maxDb || '-12' %]" />[% END %]
+[% PROCESS settings/footer.html %]

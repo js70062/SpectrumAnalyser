@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<extension>
+    <name>PLUGIN_SPECTRUM_ANALYSER</name>
+    <module>Plugins::SpectrumAnalyser::Plugin</module>
+    <version>2.0.0</version>
+    <description>Real-time 4K web spectrum analyser, oscilloscope, and stereo VU meter.</description>
+    <creator>Justin Stringfellow</creator>
+    <defaultState>enabled</defaultState>
+    <optionsURL>plugins/SpectrumAnalyser/settings/basic.html</optionsURL>
+    <targetApplication>
+        <id>SlimServer</id>
+        <minVersion>8.0</minVersion>
+        <maxVersion>*</maxVersion>
+    </targetApplication>
+</extension>
