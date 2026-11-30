@@ -32,3 +32,14 @@ A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo 
 1. Start playing music on any Lyrion / Squeezelite player.
 2. Open **Extras > Spectrum Analyser** in the Lyrion web menu.
 3. Click the **Settings ()** icon in the bottom bar to choose themes, presets, stereo split modes, VFD meters, or advanced DSP tuning.
+
+## Screenshots
+
+### Screenshot 2026 11 30 232715
+![Screenshot 2026 11 30 232715](Screenshot 2026-11-30 232715.png)
+
+### Screenshot 2026 11 30 233524
+![Screenshot 2026 11 30 233524](Screenshot 2026-11-30 233524.png)
+
+### Screenshot 2026 11 30 234048
+![Screenshot 2026 11 30 234048](Screenshot 2026-11-30 234048.png)
