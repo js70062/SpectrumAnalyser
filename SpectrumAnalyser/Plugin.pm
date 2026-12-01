@@ -191,7 +191,7 @@ sub handleAudioStream {
     }
     $response->code(404);
     $response->header('Content-Type' => 'text/plain');
-    Slim::Web::HTTP::addHTTPLength($response, 9);
+    $response->header('Content-Length' => 9);
     $httpClient->send_response($response, \"Not Found");
 }
 
@@ -291,7 +291,7 @@ sub handleAudioStream {
     }
     $response->code(404);
     $response->header('Content-Type' => 'text/plain');
-    Slim::Web::HTTP::addHTTPLength($response, 9);
+    $response->header('Content-Length' => 9);
     $httpClient->send_response($response, \"Not Found");
 }
 1;
