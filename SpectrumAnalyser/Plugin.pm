@@ -162,6 +162,8 @@ sub handleStatus {
     $callback->($client, $params, \$json, $httpClient, $response);
 }
 
+
+
 sub handleAudioStream {
     my ($httpClient, $response) = @_;
     my $uri = $response->request->uri;
@@ -195,103 +197,4 @@ sub handleAudioStream {
     $httpClient->send_response($response, \"Not Found");
 }
 
-sub handleSaveDefault {
-    my ($client, $params, $callback, $httpClient, $response) = @_;
-    my %snap;
-    for my $k (qw(theme bgMode numBars peakSpeed vuMode syncOffset smoothing tiltDb minDb maxDb customC1 customC2 customC3 stereoSplit)) {
-        $snap{$k} = $prefs->get($k) if defined $prefs->get($k);
-    }
-    for my $b (qw(showPeaks mirrorMode showScope showStars showSpectrum autoHide showCover showGrid hdArt)) {
-        $snap{$b} = $prefs->get($b) ? 1 : 0;
-    }
-    $prefs->set('userDefault', encode_json(\%snap));
-    $response->header('Content-Type' => 'application/json');
-    my $json = encode_json({ ok => 1, userDefault => \%snap });
-    $callback->($client, $params, \$json, $httpClient, $response);
-}
-
-sub handleSavePrefs {
-    my ($client, $params, $callback, $httpClient, $response) = @_;
-    for my $k (qw(theme bgMode numBars peakSpeed vuMode syncOffset smoothing tiltDb minDb maxDb customC1 customC2 customC3 stereoSplit)) {
-        $prefs->set($k, $params->{$k}) if defined $params->{$k};
-    }
-    for my $b (qw(showPeaks mirrorMode showScope showStars showSpectrum autoHide showCover showGrid hdArt)) {
-        $prefs->set($b, $params->{$b} ? 1 : 0) if defined $params->{$b};
-    }
-    $response->header('Content-Type' => 'application/json');
-    my $json = encode_json({ ok => 1 });
-    $callback->($client, $params, \$json, $httpClient, $response);
-}
-
-sub handleStatus {
-    my ($client, $params, $callback, $httpClient, $response) = @_;
-    $client = resolveClient($client, $params->{player});
-    my $cfg = {
-        theme        => $prefs->get('theme')      || 'cyan_purple',
-        bgMode       => $prefs->get('bgMode')     || 'charcoal',
-        numBars      => int($prefs->get('numBars') || 64),
-        peakSpeed    => $prefs->get('peakSpeed')  || 'medium',
-        vuMode       => $prefs->get('vuMode')     || 'off',
-        syncOffset   => ($prefs->get('syncOffset') // 0.30) + 0,
-        smoothing    => ($prefs->get('smoothing')  // 0.08) + 0,
-        tiltDb       => ($prefs->get('tiltDb')     // 3.5)  + 0,
-        minDb        => ($prefs->get('minDb')      // -85)  + 0,
-        maxDb        => ($prefs->get('maxDb')      // -12)  + 0,
-        customC1     => $prefs->get('customC1')   || '#ff007f',
-        customC2     => $prefs->get('customC2')   || '#7928ca',
-        customC3     => $prefs->get('customC3')   || '#00dfd8',
-        hdArt        => ($prefs->get('hdArt') // 1) ? 1 : 0,
-        showPeaks    => $prefs->get('showPeaks')    ? 1 : 0,
-        mirrorMode   => $prefs->get('mirrorMode')   ? 1 : 0,
-        stereoSplit  => $prefs->get('stereoSplit')  || 'off',
-        showScope    => $prefs->get('showScope')    ? 1 : 0,
-        showStars    => $prefs->get('showStars')    ? 1 : 0,
-        showSpectrum => ($prefs->get('showSpectrum') // 1) ? 1 : 0,
-        autoHide     => $prefs->get('autoHide')     ? 1 : 0,
-        showCover    => $prefs->get('showCover')    ? 1 : 0,
-        showGrid     => $prefs->get('showGrid')     ? 1 : 0,
-        userDefault  => ($prefs->get('userDefault') ? decode_json($prefs->get('userDefault')) : undef),
-        userPresets  => ($prefs->get('userPresets') ? decode_json($prefs->get('userPresets')) : {}),
-    };
-    my $data = { playing => 0, player => $client ? $client->id : '', config => $cfg };
-    if ($client && $client->playingSong() && $client->isPlaying()) {
-        my $t = $client->playingSong()->track();
-        $data = {
-            playing => 1, player => $client->id, id => $t->id,
-            title => $t->title || 'Unknown Title', artist => $t->artistName || 'Unknown Artist', album => (eval { $t->album->title } || ''),
-            coverid => (eval { $t->coverid } || ''),
-            position => Slim::Player::Source::songTime($client) || 0,
-            duration => $t->secs || 0, nextId => (eval {
-                my $idx = Slim::Player::Source::playingSongIndex($client);
-                my $nt = Slim::Player::Playlist::song($client, $idx + 1);
-                $nt = Slim::Schema->objectForUrl($nt) if ($nt && !ref($nt));
-                $nt ? $nt->id : '';
-            } || ''), config => $cfg,
-        };
-    }
-    $response->header('Content-Type' => 'application/json');
-    my $json = encode_json($data);
-    $callback->($client, $params, \$json, $httpClient, $response);
-}
-
-sub handleAudioStream {
-    my ($httpClient, $response) = @_;
-    my ($playerId) = $response->request->uri =~ /player=([^&]+)/;
-    $playerId =~ s/%3A/:/gi if $playerId;
-    my $client = resolveClient(undef, $playerId);
-    my ($tid) = $response->request->uri =~ /track_id=([0-9]+)/;
-    my $t = $tid ? eval { Slim::Schema->resultset('Track')->find($tid) } : undef;
-    $t = $client->playingSong()->track() if (!$t && $client && $client->playingSong());
-    if ($t) {
-        my $fp = Slim::Utils::Misc::pathFromFileURL($t->url);
-        if ($fp && -e $fp) {
-            Slim::Web::HTTP::sendStreamingFile($httpClient, $response, $t->content_type, $fp);
-            return;
-        }
-    }
-    $response->code(404);
-    $response->header('Content-Type' => 'text/plain');
-    $response->header('Content-Length' => 9);
-    $httpClient->send_response($response, \"Not Found");
-}
 1;
