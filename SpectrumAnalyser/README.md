@@ -3,7 +3,7 @@
 A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo VFD level meter plugin for Lyrion Music Server (LMS).
 
 **Author:** Justin Stringfellow  
-**Version:** 2.0.4
+**Version:** 2.0.5
 
 ## Features
 - **Studio RTA Calibration & Advanced Tuning:** 16,384-point FFT with logarithmic scaling (45 Hz – 16 kHz), configurable transient smoothing, spectral tilt (dB/octave), noise floor, ceiling headroom, and latency sync offset.
