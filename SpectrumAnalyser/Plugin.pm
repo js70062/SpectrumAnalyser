@@ -168,7 +168,7 @@ sub handleAudioStream {
     $playerId =~ s/%3A/:/gi if $playerId;
     my $client = resolveClient(undef, $playerId);
     my ($tid) = $response->request->uri =~ /track_id=([0-9]+)/;
-    my $t = $tid ? eval { Slim::Schema->find('Track', $tid) } : undef;
+    my $t = $tid ? eval { Slim::Schema->resultset('Track')->find($tid) } : undef;
     $t = $client->playingSong()->track() if (!$t && $client && $client->playingSong());
     if ($t) {
         my $fp = Slim::Utils::Misc::pathFromFileURL($t->url);

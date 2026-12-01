@@ -243,7 +243,7 @@
               );
             }
             else {
-              preloadedId=null;audio.src='/plugins/SpectrumAnalyser/stream?track_id='+encodeURIComponent(data.id)+'&t='+Date.now();audio.currentTime=tgt;audio.play().catch(function() {
+              preloadedId=null;audio.src='/plugins/SpectrumAnalyser/stream?'+(playerId?'player='+encodeURIComponent(playerId)+'&':'')+'track_id='+encodeURIComponent(data.id)+'&t='+Date.now();audio.currentTime=tgt;audio.play().catch(function() {
               }
               );
             }
@@ -259,7 +259,7 @@
                 ).catch(function() {
                 }
                 );
-              };audioB.src='/plugins/SpectrumAnalyser/stream?track_id='+encodeURIComponent(data.nextId)+'&t='+Date.now();audioB.load();
+              };audioB.src='/plugins/SpectrumAnalyser/stream?'+(playerId?'player='+encodeURIComponent(playerId)+'&':'')+'track_id='+encodeURIComponent(data.nextId)+'&t='+Date.now();audioB.load();
             }
           }
         }
