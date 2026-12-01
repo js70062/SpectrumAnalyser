@@ -3,7 +3,7 @@
 A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo VFD level meter plugin for Lyrion Music Server (LMS).
 
 **Author:** Justin Stringfellow  
-**Version:** 2.0.2
+**Version:** 2.0.3
 
 
 

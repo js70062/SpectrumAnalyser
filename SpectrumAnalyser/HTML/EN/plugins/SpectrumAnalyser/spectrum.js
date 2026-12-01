@@ -27,7 +27,7 @@
     window.saPopOut=function() {
       var a=document.getElementById('sa-audio');if(a)a.pause();isRunning=false;var url='/plugins/SpectrumAnalyser/index.html'+(playerId?'?player='+encodeURIComponent(playerId):'');window.open(url,'SpectrumAnalyserPopup','width=1280,height=720,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no');if(window.saBackToMenu)window.saBackToMenu();
     };window.saCmd=function(cmd) {
-      if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();var pid=playerId;if(!pid) {
+      if(audioCtx&&audioCtx.state==='suspended'){audioCtx.resume().then(function(){startBtn.style.display='none';});}var pid=playerId;if(!pid) {
         fetch('/plugins/SpectrumAnalyser/status.json').then(function(r) {
           return r.json();
         }
@@ -181,7 +181,7 @@
       if(!audioCtx) {
         var AC=window.AudioContext||window.webkitAudioContext;audioCtx=new AC();analyser=audioCtx.createAnalyser();analyser.fftSize=16384;analyser.minDecibels=-85;analyser.maxDecibels=-12;analyser.smoothingTimeConstant=0.08;var splitter=audioCtx.createChannelSplitter(2);analyserL=audioCtx.createAnalyser();analyserL.fftSize=16384;analyserR=audioCtx.createAnalyser();analyserR.fftSize=16384;applyAnalyserParams();gainNode=audioCtx.createGain();gainNode.gain.value=0;source=audioCtx.createMediaElementSource(audio);var sourceB=audioCtx.createMediaElementSource(audioB);source.connect(analyser);source.connect(splitter);sourceB.connect(analyser);sourceB.connect(splitter);splitter.connect(analyserL,0);splitter.connect(analyserR,1);analyser.connect(gainNode);gainNode.connect(audioCtx.destination);
       }
-      if(audioCtx.state==='suspended')audioCtx.resume();isRunning=true;startBtn.style.display='none';bumpIdle();resizeCanvas();draw();pollStatus();
+      if(audioCtx.state==='suspended'){audioCtx.resume();startBtn.textContent='Click Anywhere to Wake Audio';startBtn.style.display='block';}else{startBtn.style.display='none';}isRunning=true;bumpIdle();resizeCanvas();draw();pollStatus();
     };setTimeout(function() {
       window.saStart();
     },80);['click','keydown','touchstart'].forEach(function(ev) {
