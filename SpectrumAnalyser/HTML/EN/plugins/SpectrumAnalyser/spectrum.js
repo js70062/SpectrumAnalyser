@@ -76,7 +76,7 @@
     };fullCoverImg.onerror=function() {
       fullCoverLoaded=false;
     };var audioCtx,analyser,analyserL,analyserR,source,gainNode,currentTrackId=null,currentCoverId=null,isRunning=false,isPlayingState=false,trackDuration=0,canvasWidth=800,canvasHeight=300;var cfg= {
-      theme:'cyan_purple',bgMode:'charcoal',numBars:64,showPeaks:true,peakSpeed:'medium',mirrorMode:false,showScope:false,showStars:false,vuMode:'off',showSpectrum:true,autoHide:false,showCover:true,showGrid:true,syncOffset:0.30,smoothing:0.08,tiltDb:3.5,minDb:-85,maxDb:-12,customC1:'#ff007f',customC2:'#7928ca',customC3:'#00dfd8',hdArt:true,stereoSplit:'off'
+      theme:'cyan_purple',bgMode:'charcoal',numBars:64,showPeaks:true,peakSpeed:'medium',mirrorMode:false,showScope:false,showStars:false,vuMode:'off',showSpectrum:true,autoHide:false,showCover:true,showGrid:true,syncOffset:0.30,smoothing:0.08,tiltDb:0,minDb:-85,maxDb:-12,customC1:'#ff007f',customC2:'#7928ca',customC3:'#00dfd8',hdArt:true,stereoSplit:'off'
     };var peaks=new Array(64).fill(0),peakHoldTimers=new Array(64).fill(0),peaksR=new Array(64).fill(0),peakHoldTimersR=new Array(64).fill(0),vuPeakL=0,vuPeakR=0,vuSmoothL=0,vuSmoothR=0,idleTimer=null,lastSaveTime=0;var stars=new Array();for(var st=0;st<120;st++)stars.push( {
       x:Math.random(),y:Math.random(),z:Math.random()*0.8+0.2
     }
@@ -347,7 +347,7 @@
       ctx.restore();
     }
     function getRms(an) {
-      if(!an)return 0;var buf=new Uint8Array(an.fftSize);an.getByteTimeDomainData(buf);var sum=0;for(var i=0;i<buf.length;i++) {
+      if(!an)return 0;var buf=new Uint8Array(an.fftSize);an.getFloatTimeDomainData(buf);var sum=0;for(var i=0;i<buf.length;i++) {
         var v=(buf[i]-128)/128;sum+=v*v;
       }
       var rms=Math.sqrt(sum/buf.length);return Math.max(0,Math.min(1,(20*Math.log10(rms+1e-5)+42)/42));
@@ -475,7 +475,7 @@
           ctx.strokeStyle='rgba(255,255,255,0.7)';ctx.lineWidth=1.75;
         }
         for(var w=0;w<wData.length;w++) {
-          var wx=pL+(w/(wData.length-1))*uW,wy=midY+((wData[w]-128)/128)*(uH*0.42);if(w===0)ctx.moveTo(wx,wy);else ctx.lineTo(wx,wy);
+          var wx=pL+(w/(wData.length-1))*uW,wy=midY+wData[w]*(uH*0.42);if(w===0)ctx.moveTo(wx,wy);else ctx.lineTo(wx,wy);
         }
         ctx.stroke();ctx.restore();
       }
@@ -490,12 +490,12 @@
       var nB=cfg.numBars,mir=!!cfg.mirrorMode,sp=cfg.stereoSplit||'off',showSpec=!!cfg.showSpectrum;if(peaks.length!==nB) {
         peaks=new Array(nB).fill(0);peakHoldTimers=new Array(nB).fill(0);peaksR=new Array(nB).fill(0);peakHoldTimersR=new Array(nB).fill(0);
       }
-      var tB=analyser.frequencyBinCount,dA=new Uint8Array(tB);analyser.getByteFrequencyData(dA);var bassSum=0;for(var bs=16;bs<=42;bs++)bassSum+=dA[bs];var bassEnergy=Math.min(1,(bassSum/27)/210);ctx.globalCompositeOperation='source-over';drawBackground(cfg.bgMode||'charcoal');if(cfg.showStars)drawStars(bassEnergy);var vuPad=(cfg.vuMode==='bars')?24:0;var needAx=(cfg.showGrid&&showSpec&&!mir);var pL=(needAx?44:14)+vuPad,pR=16+vuPad,pT=14,pB=(needAx?26:14),uW=canvasWidth-pL-pR,uH=canvasHeight-pT-pB;var wM=cfg.showScope?new Uint8Array(2048):null;if(wM)analyser.getByteTimeDomainData(wM);if(sp==='off'||!analyserL||!analyserR) {
+      var tB=analyser.frequencyBinCount,dA=new Uint8Array(tB);analyser.getByteFrequencyData(dA);var bassSum=0;for(var bs=16;bs<=42;bs++)bassSum+=dA[bs];var bassEnergy=Math.min(1,(bassSum/27)/210);ctx.globalCompositeOperation='source-over';drawBackground(cfg.bgMode||'charcoal');if(cfg.showStars)drawStars(bassEnergy);var vuPad=(cfg.vuMode==='bars')?24:0;var needAx=(cfg.showGrid&&showSpec&&!mir);var pL=(needAx?44:14)+vuPad,pR=16+vuPad,pT=14,pB=(needAx?26:14),uW=canvasWidth-pL-pR,uH=canvasHeight-pT-pB;var wM=cfg.showScope?new Float32Array(2048):null;if(wM)analyser.getFloatTimeDomainData(wM);if(sp==='off'||!analyserL||!analyserR) {
         renderBand(dA,wM,peaks,peakHoldTimers,pL,pT,uW,uH,mir?'mirror':'normal','');
       }
       else {
-        var dL=new Uint8Array(tB),dR=new Uint8Array(tB);analyserL.getByteFrequencyData(dL);analyserR.getByteFrequencyData(dR);var wL=cfg.showScope?new Uint8Array(2048):null,wR=cfg.showScope?new Uint8Array(2048):null;if(wL) {
-          analyserL.getByteTimeDomainData(wL);analyserR.getByteTimeDomainData(wR);
+        var dL=new Uint8Array(tB),dR=new Uint8Array(tB);analyserL.getByteFrequencyData(dL);analyserR.getByteFrequencyData(dR);var wL=cfg.showScope?new Float32Array(2048):null,wR=cfg.showScope?new Float32Array(2048):null;if(wL) {
+          analyserL.getFloatTimeDomainData(wL);analyserR.getFloatTimeDomainData(wR);
         }
         if(sp==='side') {
           var gap=mir?2:(needAx?48:16),halfW=(uW-gap)*0.5;renderBand(dL,wL,peaks,peakHoldTimers,pL,pT,halfW,uH,mir?'wingL':'normal','L');renderBand(dR,wR,peaksR,peakHoldTimersR,pL+halfW+gap,pT,halfW,uH,mir?'wingR':'normal','R');
