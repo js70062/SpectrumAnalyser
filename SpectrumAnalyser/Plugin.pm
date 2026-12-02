@@ -151,7 +151,7 @@ sub handleStatus {
             coverid => (eval { $t->coverid } || ''),
             position => Slim::Player::Source::songTime($client) || 0,
             duration => $t->secs || 0,
-            streamable => ($t->url =~ m{^(?:file|tmp|https?)://}i ? 1 : 0),
+            streamable => ($t->url =~ m{^(?:file|tmp)://}i || ($t->url =~ m{^https?://}i && $t->url !~ m{\.m3u8(?:\?|$)}i) ? 1 : 0),
             isLive => ($t->url =~ m{^https?://}i && !($t->secs) ? 1 : 0), nextId => (eval {
                 my $idx = Slim::Player::Source::playingSongIndex($client);
                 my $nt = Slim::Player::Playlist::song($client, $idx + 1);
@@ -293,7 +293,7 @@ sub handleStatus {
             coverid => (eval { $t->coverid } || ''),
             position => Slim::Player::Source::songTime($client) || 0,
             duration => $t->secs || 0,
-            streamable => ($t->url =~ m{^(?:file|tmp|https?)://}i ? 1 : 0),
+            streamable => ($t->url =~ m{^(?:file|tmp)://}i || ($t->url =~ m{^https?://}i && $t->url !~ m{\.m3u8(?:\?|$)}i) ? 1 : 0),
             isLive => ($t->url =~ m{^https?://}i && !($t->secs) ? 1 : 0), nextId => (eval {
                 my $idx = Slim::Player::Source::playingSongIndex($client);
                 my $nt = Slim::Player::Playlist::song($client, $idx + 1);
