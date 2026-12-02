@@ -3,7 +3,7 @@
 A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo VFD level meter plugin for Lyrion Music Server (LMS).
 
 **Author:** Justin Stringfellow  
-**Version:** 2.0.8
+**Version:** 2.1.0
 
 ## Features
 - **Studio RTA Calibration & Advanced Tuning:** 16,384-point FFT with logarithmic scaling (45 Hz – 16 kHz), configurable transient smoothing, spectral tilt (dB/octave), noise floor, ceiling headroom, and latency sync offset.
@@ -15,6 +15,11 @@ A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo 
 - **Visual Modes & Overlays:** Live time-domain **Oscilloscope** (overlaid or standalone), **Stereo VFD Meters** (Vertical or Horizontal), and a bass-reactive **Starfield**.
 - **Custom Presets & Persistence:** Save, load, and delete custom named presets, or store a personal default snapshot on the Lyrion server.
 - **Transport, Millisecond Timer & Dock/Undock:** Integrated Previous/Play-Pause/Next controls, click-to-seek bar, millisecond timestamp (`MM:SS.mmm`), fullscreen, and smart dock/undock pop-out window.
+
+
+## Supported Audio Sources
+- **Supported:** Local audio files (`FLAC`, `MP3`, `AAC`, `OGG`, `WAV`, `ALAC`) and standard `HTTP`/`HTTPS` Internet Radio & Podcast streams.
+- **Not Analysed:** Proprietary subscription services (`Qobuz`, `TIDAL`, `Spotify`, `BBC Sounds`) use authenticated/encrypted streams; the player controls, album artwork, and timer remain active with an on-screen notice.
 
 ## Installation (1-Click Repository)
 1. Open your **Lyrion Music Server** web interface and go to **Settings > Manage Plugins**.

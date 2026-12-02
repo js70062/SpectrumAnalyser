@@ -54,7 +54,7 @@
       );
     };window.saSeek=function(ev) {
       if(!trackDuration)return;var r=ev.currentTarget.getBoundingClientRect(),pct=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));window.saCmd(['time',String(pct*trackDuration)]);
-    };var container=document.getElementById('sa-canvas-container'),canvas=document.getElementById('sa-visualizer'),ctx=canvas.getContext('2d');var audio=document.getElementById('sa-audio'),audioB=new Audio();audioB.crossOrigin='anonymous';audioB.preload='auto';var preloadedId=null,justSwappedId=null,justSwappedAt=0;function bindEnded(el) {
+    };var container=document.getElementById('sa-canvas-container'),canvas=document.getElementById('sa-visualizer'),ctx=canvas.getContext('2d');var audio=document.getElementById('sa-audio'),audioB=new Audio();audioB.crossOrigin='anonymous';audioB.preload='auto';var streamUnsupported=false,isLiveStream=false,fallbackPos=0,fallbackPollAt=0,preloadedId=null,justSwappedId=null,justSwappedAt=0;function bindEnded(el) {
       el.onended=function() {
         if(preloadedId) {
           var nx=preloadedId;preloadedId=null;currentTrackId=nx;justSwappedId=nx;justSwappedAt=Date.now();var tmp=audio;audio=audioB;audioB=tmp;bindEnded(audio);audio.play().catch(function() {
@@ -251,7 +251,7 @@
           else {
             if(justSwappedId&&data.position>=0.4)justSwappedId=null;if(audio.paused&&(!popupWin||popupWin.closed))audio.play().catch(function() {
             }
-            );if(!justSwappedId&&Math.abs(audio.currentTime-(data.position+cfg.syncOffset))>0.25)audio.currentTime=Math.max(0,data.position+cfg.syncOffset);if(data.nextId&&preloadedId!==data.nextId&&trackDuration>0&&(trackDuration-data.position)<12) {
+            );if(!justSwappedId&&!isLiveStream&&Math.abs(audio.currentTime-(data.position+cfg.syncOffset))>0.25)audio.currentTime=Math.max(0,data.position+cfg.syncOffset);if(data.nextId&&preloadedId!==data.nextId&&trackDuration>0&&(trackDuration-data.position)<12) {
               preloadedId=data.nextId;audioB.oncanplay=function() {
                 audioB.oncanplay=null;audioB.play().then(function() {
                   audioB.pause();audioB.currentTime=0;
@@ -503,6 +503,10 @@
         else {
           var gapY=mir?2:(needAx?28:16),halfH=(uH-gapY)*0.5;renderBand(dL,wL,peaks,peakHoldTimers,pL,pT,uW,halfH,mir?'wingTop':'normal','L');renderBand(dR,wR,peaksR,peakHoldTimersR,pL,pT+halfH+gapY,uW,halfH,mir?'wingBot':'normal','R');
         }
+      }
+      if(streamUnsupported){
+        ctx.save();ctx.font='600 13px sans-serif';ctx.fillStyle='rgba(255,255,255,0.65)';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText('Spectrum analysis unavailable for proprietary streaming services (local files & HTTP radio supported)',canvasWidth*0.5,canvasHeight*0.5);ctx.restore();
       }
       if(cfg.vuMode&&cfg.vuMode!=='off')drawVU(cfg.vuMode,!showSpec&&!cfg.showScope);
     }
