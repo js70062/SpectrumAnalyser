@@ -234,7 +234,7 @@
           cfg.theme=data.config.theme||'cyan_purple';cfg.bgMode=data.config.bgMode||'charcoal';cfg.numBars=parseInt(data.config.numBars,10)||64;cfg.vuMode=data.config.vuMode||'off';cfg.showSpectrum=(data.config.showSpectrum===undefined)?true:!!data.config.showSpectrum;cfg.showPeaks=!!data.config.showPeaks;cfg.peakSpeed=data.config.peakSpeed||'medium';cfg.stereoSplit=data.config.stereoSplit||'off';cfg.mirrorMode=!!data.config.mirrorMode;cfg.showScope=!!data.config.showScope;cfg.showStars=!!data.config.showStars;cfg.autoHide=!!data.config.autoHide;cfg.showCover=!!data.config.showCover;cfg.showGrid=!!data.config.showGrid;cfg.syncOffset=parseFloat(data.config.syncOffset);if(isNaN(cfg.syncOffset))cfg.syncOffset=0.30;if(data.config.smoothing!==undefined)cfg.smoothing=parseFloat(data.config.smoothing);if(data.config.tiltDb!==undefined)cfg.tiltDb=parseFloat(data.config.tiltDb);if(data.config.minDb!==undefined)cfg.minDb=parseFloat(data.config.minDb);if(data.config.maxDb!==undefined)cfg.maxDb=parseFloat(data.config.maxDb);if(data.config.customC1)cfg.customC1=data.config.customC1;if(data.config.customC2)cfg.customC2=data.config.customC2;if(data.config.customC3)cfg.customC3=data.config.customC3;if(data.config.hdArt!==undefined)cfg.hdArt=!!data.config.hdArt;applyAnalyserParams();
         }
         if(!document.getElementById('sa-drawer').classList.contains('open'))syncDrawer();isPlayingState=!!data.playing;var pb=document.getElementById('sa-play-btn');if(pb)pb.innerHTML=isPlayingState?'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>':'<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';if(data.playing) {
-          trackDuration=parseFloat(data.duration)||0;document.getElementById('sa-title').textContent=data.title;document.getElementById('sa-artist').textContent=data.artist;updateCover(cfg.showCover,data.coverid,data.artist,data.album);if(justSwappedId&&data.id!==justSwappedId&&(Date.now()-justSwappedAt)<2500) {
+          trackDuration=parseFloat(data.duration)||0;streamUnsupported=(data.streamable===0||data.streamable===false);isLiveStream=!!data.isLive;fallbackPos=parseFloat(data.position)||0;fallbackPollAt=performance.now();document.getElementById('sa-title').textContent=data.title;document.getElementById('sa-artist').textContent=data.artist;updateCover(cfg.showCover,data.coverid,data.artist,data.album);if(streamUnsupported){if(currentTrackId!==data.id){currentTrackId=data.id;preloadedId=null;justSwappedId=null;audio.pause();audioB.pause();}}else if(justSwappedId&&data.id!==justSwappedId&&(Date.now()-justSwappedAt)<2500) {
           }
           else if(data.id!==currentTrackId) {
             justSwappedId=null;currentTrackId=data.id;var tgt=Math.max(0,data.position+cfg.syncOffset);if(preloadedId===data.id) {
@@ -485,7 +485,7 @@
     }
     function draw() {
       if(!document.getElementById('sa-visualizer'))return;requestAnimationFrame(draw);if(!analyser)return;if(timeEl&&isPlayingState) {
-        var cur=Math.max(0,(audio.currentTime||0)-cfg.syncOffset);timeEl.textContent=fmtTime(cur,true)+' / '+fmtTime(trackDuration,false);if(seekFill&&trackDuration>0)seekFill.style.width=Math.min(100,(cur/trackDuration)*100)+'%';
+        var cur=streamUnsupported?(fallbackPos+(performance.now()-fallbackPollAt)/1000):Math.max(0,(audio.currentTime||0)-cfg.syncOffset);timeEl.textContent=fmtTime(cur,true)+' / '+fmtTime(trackDuration,false);if(seekFill&&trackDuration>0)seekFill.style.width=Math.min(100,(cur/trackDuration)*100)+'%';
       }
       var nB=cfg.numBars,mir=!!cfg.mirrorMode,sp=cfg.stereoSplit||'off',showSpec=!!cfg.showSpectrum;if(peaks.length!==nB) {
         peaks=new Array(nB).fill(0);peakHoldTimers=new Array(nB).fill(0);peaksR=new Array(nB).fill(0);peakHoldTimersR=new Array(nB).fill(0);
@@ -508,7 +508,7 @@
         ctx.save();ctx.font='600 13px sans-serif';ctx.fillStyle='rgba(255,255,255,0.65)';ctx.textAlign='center';ctx.textBaseline='middle';
         ctx.fillText('Spectrum analysis unavailable for proprietary streaming services (local files & HTTP radio supported)',canvasWidth*0.5,canvasHeight*0.5);ctx.restore();
       }
-      if(cfg.vuMode&&cfg.vuMode!=='off')drawVU(cfg.vuMode,!showSpec&&!cfg.showScope);
+      if(streamUnsupported){ctx.save();ctx.font='600 13px sans-serif';ctx.fillStyle='rgba(255,255,255,0.78)';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Spectrum analysis unavailable for proprietary streaming services (local files & HTTP radio supported)',canvasWidth*0.5,canvasHeight*0.5);ctx.restore();}if(cfg.vuMode&&cfg.vuMode!=='off')drawVU(cfg.vuMode,!showSpec&&!cfg.showScope);
     }
   };
 }
