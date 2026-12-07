@@ -173,7 +173,7 @@ sub handleStatus {
         };
         $data = {
             playing => 1, player => $client->id, id => $t->id, format => getTrackFormat($t), format => getTrackFormat($t), 
-            title => $t->title || 'Unknown Title', artist => $t->artistName || 'Unknown Artist', album => (eval { $t->album->title } || ''),
+            title => $t->title || 'Unknown Title', format => getTrackFormat($t), artist => $t->artistName || 'Unknown Artist', album => (eval { $t->album->title } || ''),
             coverid => (eval { $t->coverid } || ''), position => Slim::Player::Source::songTime($client) || 0, duration => $t->secs || 0,
             streamable => ($t->url =~ m{^(?:file|tmp)://}i || ($t->url =~ m{^https?://}i && $t->url !~ m{\.m3u8(?:\?|$)}i) ? 1 : 0),
             isLive => ($t->url =~ m{^https?://}i && !($t->secs) ? 1 : 0),
@@ -308,7 +308,7 @@ sub handleStatus {
         my $t = $client->playingSong()->track();
         $data = {
             playing => 1, player => $client->id, id => $t->id,
-            title => $t->title || 'Unknown Title', artist => $t->artistName || 'Unknown Artist', album => (eval { $t->album->title } || ''),
+            title => $t->title || 'Unknown Title', format => getTrackFormat($t), artist => $t->artistName || 'Unknown Artist', album => (eval { $t->album->title } || ''),
             coverid => (eval { $t->coverid } || ''),
             position => Slim::Player::Source::songTime($client) || 0,
             duration => $t->secs || 0,
