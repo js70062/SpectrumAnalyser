@@ -75,7 +75,7 @@
       }
     };fullCoverImg.onerror=function() {
       fullCoverLoaded=false;
-    };var audioCtx,analyser,analyserL,analyserR,source,gainNode,currentTrackId=null,currentCoverId=null,isRunning=false,isPlayingState=false,trackDuration=0,canvasWidth=800,canvasHeight=300;var cfg= {
+    };var popupWin=null,audioCtx,analyser,analyserL,analyserR,source,gainNode,currentTrackId=null,currentCoverId=null,isRunning=false,isPlayingState=false,trackDuration=0,canvasWidth=800,canvasHeight=300;var cfg= {
       theme:'cyan_purple',bgMode:'charcoal',numBars:64,showPeaks:true,peakSpeed:'medium',mirrorMode:false,showScope:false,showStars:false,vuMode:'off',showSpectrum:true,autoHide:false,showCover:true,showGrid:true,syncOffset:0.30,smoothing:0.08,tiltDb:0,minDb:-85,maxDb:-12,customC1:'#ff007f',customC2:'#7928ca',customC3:'#00dfd8',hdArt:true,stereoSplit:'off',showFormat:true,fpsLimit:0,heightColor:false,hCol1:'#1db954',hCol2:'#f59e0b',hCol3:'#ef4444',xoverCount:0,xover1:80,xover2:2500,xover3:8000,xCol1:'#00dfd8',xCol2:'#1db954',xCol3:'#7928ca',xCol4:'#ff007f'
     };var peaks=new Array(64).fill(0),peakHoldTimers=new Array(64).fill(0),peaksR=new Array(64).fill(0),peakHoldTimersR=new Array(64).fill(0),vuPeakL=0,vuPeakR=0,vuSmoothL=0,vuSmoothR=0,idleTimer=null,lastSaveTime=0;var stars=new Array();for(var st=0;st<120;st++)stars.push( {
       x:Math.random(),y:Math.random(),z:Math.random()*0.8+0.2
