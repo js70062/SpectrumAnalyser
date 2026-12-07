@@ -112,6 +112,29 @@ sub handleSavePrefs {
     $callback->($client, $params, \$json, $httpClient, $response);
 }
 
+sub getTrackFormat {
+    my $t = shift;
+    return '' unless $t;
+    my @p;
+    eval {
+        my $ct = uc(Slim::Music::Info::contentType($t) || $t->content_type || '');
+        $ct =~ s/^AUDIO\///; $ct = 'FLAC' if $ct eq 'FLC'; $ct = 'ALAC' if $ct eq 'ALC';
+        push @p, $ct if $ct;
+        my $sr = $t->samplerate || Slim::Music::Info::getSampleRate($t->url);
+        my $ss = $t->samplesize || Slim::Music::Info::getSampleSize($t->url);
+        if ($sr) {
+            my $k = ($sr % 1000 == 0) ? ($sr / 1000) . ' kHz' : sprintf('%.1f kHz', $sr / 1000);
+            push @p, ($ss ? "$k / ${ss}-bit" : $k);
+        }
+        my $br = $t->prettyBitRate || $t->bitrate || '';
+        if ($br && (!$ss || $ct =~ /MP3|AAC|OGG|OPUS|WMA/)) {
+            $br = int($br / 1000) . ' kbps' if $br =~ /^[0-9]+$/ && $br > 2000;
+            push @p, $br;
+        }
+    };
+    return join(' • ', @p);
+}
+
 sub handleStatus {
     my ($client, $params, $callback, $httpClient, $response) = @_;
     $client = resolveClient($client, $params->{player});
@@ -128,7 +151,7 @@ sub handleStatus {
         showStars => $prefs->get('showStars') ? 1 : 0, showSpectrum => ($prefs->get('showSpectrum') // 1) ? 1 : 0,
         autoHide => $prefs->get('autoHide') ? 1 : 0, showCover => $prefs->get('showCover') ? 1 : 0,
         showGrid => $prefs->get('showGrid') ? 1 : 0, showFormat => ($prefs->get('showFormat') // 1) ? 1 : 0,
-        fpsLimit => int($prefs->get('fpsLimit') || 0), heightColor => $prefs->get('heightColor') ? 1 : 0,
+        fpsLimit => int($prefs->get('fpsLimit') || 0), heightColor => int($prefs->get('heightColor') || 0),
         hCol1 => $prefs->get('hCol1') || '#1db954', hCol2 => $prefs->get('hCol2') || '#f59e0b', hCol3 => $prefs->get('hCol3') || '#ef4444',
         xoverCount => int($prefs->get('xoverCount') || 0), xover1 => int($prefs->get('xover1') || 80),
         xover2 => int($prefs->get('xover2') || 2500), xover3 => int($prefs->get('xover3') || 8000),
@@ -149,7 +172,7 @@ sub handleStatus {
             $fmt = join(' • ', @p);
         };
         $data = {
-            playing => 1, player => $client->id, id => $t->id, format => $fmt,
+            playing => 1, player => $client->id, id => $t->id, format => getTrackFormat($t), format => $fmt,
             title => $t->title || 'Unknown Title', artist => $t->artistName || 'Unknown Artist', album => (eval { $t->album->title } || ''),
             coverid => (eval { $t->coverid } || ''), position => Slim::Player::Source::songTime($client) || 0, duration => $t->secs || 0,
             streamable => ($t->url =~ m{^(?:file|tmp)://}i || ($t->url =~ m{^https?://}i && $t->url !~ m{\.m3u8(?:\?|$)}i) ? 1 : 0),

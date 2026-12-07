@@ -2,7 +2,7 @@
 <extension>
     <name>PLUGIN_SPECTRUM_ANALYSER</name>
     <module>Plugins::SpectrumAnalyser::Plugin</module>
-    <version>2.2.0</version>
+    <version>2.3.0</version>
     <description>Real-time 4K web spectrum analyser, oscilloscope, and stereo VU meter.</description>
     <creator>Justin Stringfellow</creator>
     <defaultState>enabled</defaultState>
