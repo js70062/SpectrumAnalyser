@@ -132,7 +132,7 @@ sub getTrackFormat {
             push @p, $br;
         }
     };
-    return join(' • ', @p);
+    return join(' | ', @p);
 }
 
 sub handleStatus {
@@ -169,7 +169,7 @@ sub handleStatus {
             my ($sr, $ss, $br) = ($t->samplerate, $t->samplesize, $t->bitrate);
             if ($sr) { my $k = ($sr % 1000 == 0) ? ($sr/1000).' kHz' : sprintf('%.1f kHz', $sr/1000); push @p, ($ss ? "$k / ${ss}-bit" : $k); }
             if ($br && (!$ss || $ct =~ /MP3|AAC|OGG|OPUS/)) { my $kb = $br > 2000 ? int($br/1000) : int($br); push @p, "${kb} kbps" if $kb > 0; }
-            $fmt = join(' • ', @p);
+            $fmt = join(' | ', @p);
         };
         $data = {
             playing => 1, player => $client->id, id => $t->id, format => getTrackFormat($t), format => getTrackFormat($t), 
