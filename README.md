@@ -2,7 +2,7 @@
 
 A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo VFD level meter plugin for Lyrion Music Server (LMS).
 
-![New Gold Dream Butterfly Prism & VFD Meter](https://github.com)
+![New Gold Dream Butterfly Prism & VFD Meter](ngd.png)
 
 **Author:** Justin Stringfellow  
 **Version:** 2.3.1
