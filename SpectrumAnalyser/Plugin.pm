@@ -116,56 +116,52 @@ sub handleStatus {
     my ($client, $params, $callback, $httpClient, $response) = @_;
     $client = resolveClient($client, $params->{player});
     my $cfg = {
-        theme        => $prefs->get('theme')      || 'cyan_purple',
-        bgMode       => $prefs->get('bgMode')     || 'charcoal',
-        numBars      => int($prefs->get('numBars') || 64),
-        peakSpeed    => $prefs->get('peakSpeed')  || 'medium',
-        vuMode       => $prefs->get('vuMode')     || 'off',
-        syncOffset   => ($prefs->get('syncOffset') // 0.30) + 0,
-        smoothing    => ($prefs->get('smoothing')  // 0.08) + 0,
-        tiltDb       => ($prefs->get('tiltDb')     // 0)  + 0,
-        minDb        => ($prefs->get('minDb')      // -85)  + 0,
-        maxDb        => ($prefs->get('maxDb')      // -12)  + 0,
-        customC1     => $prefs->get('customC1')   || '#ff007f',
-        customC2     => $prefs->get('customC2')   || '#7928ca',
-        customC3     => $prefs->get('customC3')   || '#00dfd8',
-        hdArt        => ($prefs->get('hdArt') // 1) ? 1 : 0,
-        showPeaks    => $prefs->get('showPeaks')    ? 1 : 0,
-        mirrorMode   => $prefs->get('mirrorMode')   ? 1 : 0,
-        stereoSplit  => $prefs->get('stereoSplit')  || 'off',
-        showScope    => $prefs->get('showScope')    ? 1 : 0,
-        showStars    => $prefs->get('showStars')    ? 1 : 0,
-        showSpectrum => ($prefs->get('showSpectrum') // 1) ? 1 : 0,
-        autoHide     => $prefs->get('autoHide')     ? 1 : 0,
-        showCover    => $prefs->get('showCover')    ? 1 : 0,
-        showGrid     => $prefs->get('showGrid')     ? 1 : 0,
-        showFormat => ($prefs->get('showFormat') // 1) ? 1 : 0, fpsLimit => int($prefs->get('fpsLimit') || 0), heightColor => $prefs->get('heightColor') ? 1 : 0, hCol1 => $prefs->get('hCol1') || '#1db954', hCol2 => $prefs->get('hCol2') || '#f59e0b', hCol3 => $prefs->get('hCol3') || '#ef4444', xoverCount => int($prefs->get('xoverCount') || 0), xover1 => int($prefs->get('xover1') || 80), xover2 => int($prefs->get('xover2') || 2500), xover3 => int($prefs->get('xover3') || 8000), xCol1 => $prefs->get('xCol1') || '#00dfd8', xCol2 => $prefs->get('xCol2') || '#1db954', xCol3 => $prefs->get('xCol3') || '#7928ca', xCol4 => $prefs->get('xCol4') || '#ff007f', userDefault  => ($prefs->get('userDefault') ? decode_json($prefs->get('userDefault')) : undef),
-        userPresets  => ($prefs->get('userPresets') ? decode_json($prefs->get('userPresets')) : {}),
+        theme => $prefs->get('theme') || 'cyan_purple', bgMode => $prefs->get('bgMode') || 'charcoal',
+        numBars => int($prefs->get('numBars') || 64), peakSpeed => $prefs->get('peakSpeed') || 'medium',
+        vuMode => $prefs->get('vuMode') || 'off', syncOffset => ($prefs->get('syncOffset') // 0.30) + 0,
+        smoothing => ($prefs->get('smoothing') // 0.08) + 0, tiltDb => ($prefs->get('tiltDb') // 0) + 0,
+        minDb => ($prefs->get('minDb') // -85) + 0, maxDb => ($prefs->get('maxDb') // -12) + 0,
+        customC1 => $prefs->get('customC1') || '#ff007f', customC2 => $prefs->get('customC2') || '#7928ca',
+        customC3 => $prefs->get('customC3') || '#00dfd8', hdArt => ($prefs->get('hdArt') // 1) ? 1 : 0,
+        showPeaks => $prefs->get('showPeaks') ? 1 : 0, mirrorMode => $prefs->get('mirrorMode') ? 1 : 0,
+        stereoSplit => $prefs->get('stereoSplit') || 'off', showScope => $prefs->get('showScope') ? 1 : 0,
+        showStars => $prefs->get('showStars') ? 1 : 0, showSpectrum => ($prefs->get('showSpectrum') // 1) ? 1 : 0,
+        autoHide => $prefs->get('autoHide') ? 1 : 0, showCover => $prefs->get('showCover') ? 1 : 0,
+        showGrid => $prefs->get('showGrid') ? 1 : 0, showFormat => ($prefs->get('showFormat') // 1) ? 1 : 0,
+        fpsLimit => int($prefs->get('fpsLimit') || 0), heightColor => $prefs->get('heightColor') ? 1 : 0,
+        hCol1 => $prefs->get('hCol1') || '#1db954', hCol2 => $prefs->get('hCol2') || '#f59e0b', hCol3 => $prefs->get('hCol3') || '#ef4444',
+        xoverCount => int($prefs->get('xoverCount') || 0), xover1 => int($prefs->get('xover1') || 80),
+        xover2 => int($prefs->get('xover2') || 2500), xover3 => int($prefs->get('xover3') || 8000),
+        xCol1 => $prefs->get('xCol1') || '#00dfd8', xCol2 => $prefs->get('xCol2') || '#1db954',
+        xCol3 => $prefs->get('xCol3') || '#7928ca', xCol4 => $prefs->get('xCol4') || '#ff007f',
+        userDefault => ($prefs->get('userDefault') ? decode_json($prefs->get('userDefault')) : undef),
+        userPresets => ($prefs->get('userPresets') ? decode_json($prefs->get('userPresets')) : {}),
     };
-    my my $fmt = ''; eval { my @p; my $ct = uc($t->content_type || ''); $ct =~ s/^AUDIO\///; $ct = 'FLAC' if $ct eq 'FLC'; push @p, $ct if $ct; my ($sr,$ss,$br) = ($t->samplerate,$t->samplesize,$t->bitrate); if ($sr) { my $k = ($sr % 1000 == 0) ? ($sr/1000).' kHz' : sprintf('%.1f kHz',$sr/1000); push @p, ($ss ? "$k / ${ss}-bit" : $k); } if ($br && (!$ss || $ct =~ /MP3|AAC|OGG|OPUS/)) { my $kb = $br > 2000 ? int($br/1000) : int($br); push @p, "${kb} kbps" if $kb > 0; } $fmt = join(' • ', @p); }; $data = { format => $fmt, playing => 0, player => $client ? $client->id : '', config => $cfg };
+    my $data = { playing => 0, player => $client ? $client->id : '', config => $cfg };
     if ($client && $client->playingSong() && $client->isPlaying()) {
         my $t = $client->playingSong()->track();
+        my $fmt = '';
+        eval {
+            my @p; my $ct = uc($t->content_type || ''); $ct =~ s/^AUDIO\///; $ct = 'FLAC' if $ct eq 'FLC'; push @p, $ct if $ct;
+            my ($sr, $ss, $br) = ($t->samplerate, $t->samplesize, $t->bitrate);
+            if ($sr) { my $k = ($sr % 1000 == 0) ? ($sr/1000).' kHz' : sprintf('%.1f kHz', $sr/1000); push @p, ($ss ? "$k / ${ss}-bit" : $k); }
+            if ($br && (!$ss || $ct =~ /MP3|AAC|OGG|OPUS/)) { my $kb = $br > 2000 ? int($br/1000) : int($br); push @p, "${kb} kbps" if $kb > 0; }
+            $fmt = join(' • ', @p);
+        };
         $data = {
-            playing => 1, player => $client->id, id => $t->id,
+            playing => 1, player => $client->id, id => $t->id, format => $fmt,
             title => $t->title || 'Unknown Title', artist => $t->artistName || 'Unknown Artist', album => (eval { $t->album->title } || ''),
-            coverid => (eval { $t->coverid } || ''),
-            position => Slim::Player::Source::songTime($client) || 0,
-            duration => $t->secs || 0,
+            coverid => (eval { $t->coverid } || ''), position => Slim::Player::Source::songTime($client) || 0, duration => $t->secs || 0,
             streamable => ($t->url =~ m{^(?:file|tmp)://}i || ($t->url =~ m{^https?://}i && $t->url !~ m{\.m3u8(?:\?|$)}i) ? 1 : 0),
-            isLive => ($t->url =~ m{^https?://}i && !($t->secs) ? 1 : 0), nextId => (eval {
-                my $idx = Slim::Player::Source::playingSongIndex($client);
-                my $nt = Slim::Player::Playlist::song($client, $idx + 1);
-                $nt = Slim::Schema->objectForUrl($nt) if ($nt && !ref($nt));
-                $nt ? $nt->id : '';
-            } || ''), config => $cfg,
+            isLive => ($t->url =~ m{^https?://}i && !($t->secs) ? 1 : 0),
+            nextId => (eval { my $i = Slim::Player::Source::playingSongIndex($client); my $nt = Slim::Player::Playlist::song($client, $i + 1); $nt = Slim::Schema->objectForUrl($nt) if ($nt && !ref($nt)); $nt ? $nt->id : ''; } || ''),
+            config => $cfg,
         };
     }
     $response->header('Content-Type' => 'application/json');
     my $json = encode_json($data);
     $callback->($client, $params, \$json, $httpClient, $response);
 }
-
-
 
 sub handleAudioStream {
     my ($httpClient, $response) = @_;

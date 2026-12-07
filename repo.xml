@@ -9,7 +9,7 @@
       <desc lang="EN">Real-time 4K web spectrum analyser, live oscilloscope, and stereo VFD level meter.</desc>
       <creator>Justin Stringfellow</creator>
       <url>https://raw.githubusercontent.com/js70062/SpectrumAnalyser/main/SpectrumAnalyser-2.2.0.zip</url>
-      <sha>307799e031b79ebf9f6807dfae20b9439802e5ac</sha>
+      <sha>ca45f59676d595e3f7050aa547134db98b204e85</sha>
     </plugin>
   </plugins>
 </extensions>
