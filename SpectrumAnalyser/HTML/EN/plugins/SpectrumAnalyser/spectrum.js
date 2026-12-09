@@ -76,7 +76,7 @@
     };fullCoverImg.onerror=function() {
       fullCoverLoaded=false;
     };var popupWin=null,audioCtx,analyser,analyserL,analyserR,source,gainNode,currentTrackId=null,currentCoverId=null,isRunning=false,isPlayingState=false,trackDuration=0,canvasWidth=800,canvasHeight=300;var cfg= {
-      theme:'cyan_purple',bgMode:'charcoal',numBars:64,showPeaks:true,peakSpeed:'medium',mirrorMode:false,showScope:false,showStars:false,vuMode:'off',showSpectrum:true,autoHide:false,showCover:true,showGrid:true,syncOffset:0.30,smoothing:0.08,tiltDb:0,minDb:-85,maxDb:-12,customC1:'#ff007f',customC2:'#7928ca',customC3:'#00dfd8',hdArt:true,stereoSplit:'off',showFormat:true,fpsLimit:0,heightColor:0,hCol1:'#1db954',hCol2:'#f59e0b',hCol3:'#ef4444',xoverCount:0,xover1:80,xover2:2500,xover3:8000,xCol1:'#00dfd8',xCol2:'#1db954',xCol3:'#7928ca',xCol4:'#ff007f'
+      theme:'cyan_purple',bgMode:'charcoal',numBars:64,showPeaks:true,peakSpeed:'medium',mirrorMode:false,showScope:false,showStars:false,vuMode:'off',showSpectrum:true,autoHide:false,showCover:true,showGrid:true,syncOffset:0.30,smoothing:0.08,tiltDb:1.0,minDb:-85,maxDb:-12,customC1:'#ff007f',customC2:'#7928ca',customC3:'#00dfd8',hdArt:true,stereoSplit:'off',showFormat:true,fpsLimit:0,heightColor:0,hCol1:'#1db954',hCol2:'#f59e0b',hCol3:'#ef4444',xoverCount:0,xover1:80,xover2:2500,xover3:8000,xCol1:'#00dfd8',xCol2:'#1db954',xCol3:'#7928ca',xCol4:'#ff007f'
     };var peaks=new Array(64).fill(0),peakHoldTimers=new Array(64).fill(0),peaksR=new Array(64).fill(0),peakHoldTimersR=new Array(64).fill(0),vuPeakL=0,vuPeakR=0,vuSmoothL=0,vuSmoothR=0,idleTimer=null,lastSaveTime=0;var stars=new Array();for(var st=0;st<120;st++)stars.push( {
       x:Math.random(),y:Math.random(),z:Math.random()*0.8+0.2
     }
@@ -116,19 +116,19 @@
     };window.saApplyPreset=function(p) {
       var del=document.getElementById('sa-del-preset');if(del)del.style.display=(p&&p.indexOf('usr:')===0?'inline-block':'none');if(!p)return;var map= {
         art4k: {
-          theme:'album_art',bgMode:'art_blur',numBars:512,showPeaks:false,peakSpeed:'medium',mirrorMode:false,showScope:false,showStars:false,vuMode:'off',showSpectrum:true,showGrid:true
+          theme:'album_art',bgMode:'art_blur',numBars:512,showPeaks:false,peakSpeed:'medium',mirrorMode:false,showScope:false,showStars:false,vuMode:'off',showSpectrum:true,showGrid:true,tiltDb:1.0,showFormat:true
         },artTiled: {
-          theme:'album_art_tiled',bgMode:'art_tiled',numBars:512,showPeaks:false,peakSpeed:'medium',mirrorMode:false,showScope:false,showStars:false,vuMode:'off',showSpectrum:true,showGrid:true
+          theme:'album_art_tiled',bgMode:'art_tiled',numBars:512,showPeaks:false,peakSpeed:'medium',mirrorMode:false,showScope:false,showStars:false,vuMode:'off',showSpectrum:true,showGrid:true,tiltDb:1.0,showFormat:true
         },butterfly: {
-          theme:'dsotm',bgMode:'oled',numBars:2048,showPeaks:true,peakSpeed:'medium',mirrorMode:true,showScope:true,showStars:false,vuMode:'off',showSpectrum:true,showGrid:false
+          theme:'dsotm',bgMode:'oled',numBars:2048,showPeaks:true,peakSpeed:'medium',mirrorMode:true,showScope:true,showStars:false,vuMode:'off',showSpectrum:true,showGrid:false,tiltDb:1.0,showFormat:true
         },studio: {
-          theme:'classic_vu',bgMode:'charcoal',numBars:128,showPeaks:true,peakSpeed:'fast',mirrorMode:false,showScope:false,showStars:false,vuMode:'bars',showSpectrum:true,showGrid:true
+          theme:'classic_vu',bgMode:'charcoal',numBars:128,showPeaks:true,peakSpeed:'fast',mirrorMode:false,showScope:false,showStars:false,vuMode:'bars',showSpectrum:true,showGrid:true,tiltDb:1.0,showFormat:true
         },scope: {
-          theme:'dsotm',bgMode:'oled',numBars:64,showPeaks:false,peakSpeed:'medium',mirrorMode:false,showScope:true,showStars:false,vuMode:'off',showSpectrum:false,showGrid:false
+          theme:'dsotm',bgMode:'oled',numBars:64,showPeaks:false,peakSpeed:'medium',mirrorMode:false,showScope:true,showStars:false,vuMode:'off',showSpectrum:false,showGrid:false,tiltDb:1.0,showFormat:true
         },analog: {
-          theme:'fire',bgMode:'amber',numBars:64,showPeaks:false,peakSpeed:'medium',mirrorMode:false,showScope:false,showStars:false,vuMode:'analog',showSpectrum:false,showGrid:false
+          theme:'fire',bgMode:'amber',numBars:64,showPeaks:false,peakSpeed:'medium',mirrorMode:false,showScope:false,showStars:false,vuMode:'analog',showSpectrum:false,showGrid:false,tiltDb:1.0,showFormat:true
         },cosmos: {
-          theme:'ice',bgMode:'midnight',numBars:256,showPeaks:true,peakSpeed:'slow',mirrorMode:true,showScope:false,showStars:true,vuMode:'off',showSpectrum:true,showGrid:false
+          theme:'ice',bgMode:'midnight',numBars:256,showPeaks:true,peakSpeed:'slow',mirrorMode:true,showScope:false,showStars:true,vuMode:'off',showSpectrum:true,showGrid:false,tiltDb:1.0,showFormat:true
         }
       };var pr=(p.indexOf('usr:')===0)?userPresets[p.slice(4)]:map[p];if(!pr)return;for(var k in pr)cfg[k]=pr[k];syncDrawer();window.saSaveCfg();document.getElementById('sa-cfg-preset').value=p;if(del)del.style.display=(p.indexOf('usr:')===0?'inline-block':'none');
     };var userDefaultCfg=null;window.saSaveDefault=function() {
