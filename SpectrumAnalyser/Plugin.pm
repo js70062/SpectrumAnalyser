@@ -300,7 +300,7 @@ sub handleStatus {
         autoHide     => $prefs->get('autoHide')     ? 1 : 0,
         showCover    => $prefs->get('showCover')    ? 1 : 0,
         showGrid     => $prefs->get('showGrid')     ? 1 : 0,
-        userDefault  => ($prefs->get('userDefault') ? decode_json($prefs->get('userDefault')) : undef),
+        hiResRange => $prefs->get('hiResRange') ? 1 : 0, heightTheme => $prefs->get('heightTheme') || 'rainbow', userDefault  => ($prefs->get('userDefault') ? decode_json($prefs->get('userDefault')) : undef),
         userPresets  => ($prefs->get('userPresets') ? decode_json($prefs->get('userPresets')) : {}),
     };
     my $data = { playing => 0, player => $client ? $client->id : '', config => $cfg };
