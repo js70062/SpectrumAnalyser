@@ -94,6 +94,19 @@
       'Max peak   ' + num(20 * Math.log10(clip)) + ' dBFS' + (clip >= 0.999 ? '  CLIP' : ''),
       'Correlation ' + (ll && rr ? (lr / Math.sqrt(ll * rr)).toFixed(2) : '-')], st.w, 8);
   }
+  // The spectrogram has its own panel, lined up with the graphs above it.
+  function gramPanel(ctx) {
+    if (!st.bands.length) return;
+    var x = Math.min.apply(null, st.bands.map(function (b) { return b.pL; }));
+    var w = Math.max.apply(null, st.bands.map(function (b) { return b.pL + b.uW; })) - x;
+    var full = opt.gram === 'full', y = full ? 8 : st.h - window.saReserve + 6, h = st.h - y - 6;
+    ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h);
+    ctx.drawImage(gram, x, y, w, h);
+    if (st.dur > 0) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(x + w * Math.min(1, st.pos / st.dur), y, 1, h); }
+    var top = Math.min(st.cfg.hiResRange ? 48000 : 22050, st.ac.sampleRate / 2);
+    ctx.font = '10px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    [100, 1000, 10000].forEach(function (f) { ctx.fillText(f < 1000 ? f + 'Hz' : f / 1000 + 'kHz', x + 4, y + h * (1 - Math.log(f / 20) / Math.log(top / 20))); });
+  }
   function snapshot() {
     var c = document.createElement('canvas'), src = st.ctx.canvas; c.width = src.width; c.height = src.height + 60;
     var g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
@@ -118,7 +131,8 @@
       head = ['sa-title', 'sa-artist', 'sa-fmt'].map(function (id) { return (document.getElementById(id) || {}).textContent; }).join('  |  ');
     }
     var ctx = s.ctx; ctx.save();
-    if (opt.gram !== 'off') { var h = opt.gram === 'full' ? s.h : s.h * 0.35; ctx.drawImage(gram, 0, s.h - h, s.w, h); }
+    window.saReserve = opt.gram === 'strip' ? Math.round(s.h * 0.28) : 0;
+    if (opt.gram !== 'off') gramPanel(ctx);
     if (opt.avg && opt.gram !== 'full') s.bands.forEach(function (b) { averageLine(ctx, b); });
     if (opt.meters) meters(ctx);
     if (mouse && opt.gram !== 'full') readout(ctx);
