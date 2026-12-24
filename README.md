@@ -5,7 +5,7 @@ A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo 
 ![New Gold Dream Butterfly Prism & VFD Meter](ngd.png)
 
 **Author:** Justin Stringfellow  
-**Version:** 2.7.1
+**Version:** 2.8.0
 
 
 
