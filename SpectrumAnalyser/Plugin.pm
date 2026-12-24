@@ -138,6 +138,7 @@ sub getTrackFormat {
 
 sub handleStatus {
     my ($client, $params, $callback, $httpClient, $response) = @_;
+    $response->header('Cache-Control' => 'no-store');
     $client = resolveClient($client, $params->{player});
     my $cfg = {
         theme => $prefs->get('theme') || 'cyan_purple', bgMode => $prefs->get('bgMode') || 'charcoal',

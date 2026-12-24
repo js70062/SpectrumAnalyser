@@ -2,7 +2,7 @@
 (function () {
   var opt = { art: false, trails: false, glow: false, view: 'normal' };
   try { Object.assign(opt, JSON.parse(localStorage.getItem('saCandy') || '{}')); } catch (e) {}
-  var trail = document.createElement('canvas'), ridge = [], lastRidge = 0, artSrc = '', target = null, pulse = 0;
+  var past = [], ridge = [], lastRidge = 0, artSrc = '', target = null, pulse = 0;
   var drawer = document.getElementById('sa-drawer'), info = document.getElementById('sa-track-info');
 
   // Three vivid colours from the cover: the strongest pixel in each third of the colour wheel.
@@ -51,20 +51,20 @@
     gr.addColorStop(0, tint(0)); gr.addColorStop(0.5, tint(0.5)); gr.addColorStop(1, tint(1));
     return gr;
   }
+  // Redraw the last few frames with fading strength, so nothing lingers on screen.
   function trails(s) {
-    var src = s.ctx.canvas;
-    if (trail.width !== src.width || trail.height !== src.height) { trail.width = src.width; trail.height = src.height; }
-    var g = trail.getContext('2d'), r = src.width / s.w;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out';
-    g.fillStyle = 'rgba(0,0,0,0.09)'; g.fillRect(0, 0, trail.width, trail.height);
-    g.globalCompositeOperation = 'source-over'; g.setTransform(r, 0, 0, r, 0, 0); g.lineWidth = 1.5;
+    var frame = [];
     s.bands.forEach(function (b) {
-      if (/mirror|wing/.test(b.mode)) return;
       var an = b.lbl === 'L' ? s.L : b.lbl === 'R' ? s.R : s.mono;
-      path(g, levels(s, an, b.lMin, b.lMax, 240), b.pL, b.pT + b.uH, b.uW, b.uH);
-      g.strokeStyle = sweep(g, b.pL, b.uW); g.stroke();
+      frame.push({ b: b, v: levels(s, an, b.lMin, b.lMax, 240) });
     });
-    s.ctx.save(); s.ctx.globalCompositeOperation = 'lighter'; s.ctx.drawImage(trail, 0, 0, s.w, s.h); s.ctx.restore();
+    past.push(frame); if (past.length > 16) past.shift();
+    var c = s.ctx; c.save(); c.globalCompositeOperation = 'lighter'; c.lineWidth = 1.5;
+    past.forEach(function (f, i) {
+      c.globalAlpha = 0.5 * Math.pow((i + 1) / past.length, 2);
+      f.forEach(function (t) { path(c, t.v, t.b.pL, t.b.pT + t.b.uH, t.b.uW, t.b.uH); c.strokeStyle = sweep(c, t.b.pL, t.b.uW); c.stroke(); });
+    });
+    c.restore();
   }
   function glow(s, floor) {
     var c = s.ctx, src = c.canvas, r = src.width / s.w;
@@ -110,14 +110,16 @@
   window.saCandy = function (s) {
     colours(s);
     var stacked = s.bands.some(function (b) { return b.pT > s.h * 0.25; });
-    window.saMirrorRoom = opt.glow && opt.view === 'normal' ? Math.round(s.h * (stacked ? 0.09 : 0.14)) : 0;
+    var mirrored = s.bands.some(function (b) { return /mirror|wing/.test(b.mode); });
+    if (mirrored || !opt.trails || opt.view !== 'normal') past = [];
+    window.saMirrorRoom = opt.glow && !mirrored && opt.view === 'normal' ? Math.round(s.h * (stacked ? 0.09 : 0.14)) : 0;
     info.style.display = opt.view === 'ambient' ? 'none' : '';
     if (!s.bands.length) return;
     var floor = s.h - (window.saReserve || 0);
     s.ctx.save();
     if (opt.view === 'ambient') ambient(s);
     else if (opt.view === 'ridge') ridgeline(s, floor);
-    else { if (opt.trails) trails(s); if (opt.glow) glow(s, floor); }
+    else { if (opt.trails && !mirrored) trails(s); if (opt.glow) glow(s, floor); }
     s.ctx.restore();
   };
 
