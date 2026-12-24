@@ -8,6 +8,7 @@ use Slim::Utils::Prefs;
 use Slim::Web::Pages;
 use Slim::Web::HTTP;
 use Slim::Networking::Async::HTTP;
+use HTTP::Request;
 use JSON::XS::VersionOneAndTwo;
 use Plugins::SpectrumAnalyser::Settings;
 
@@ -30,7 +31,7 @@ $prefs->init({
     showGrid     => 1,
     syncOffset   => '0.30',
     smoothing    => '0.08',
-    tiltDb       => '3.5',
+    tiltDb       => '1.0',
     minDb        => '-85',
     maxDb        => '-12',
     customC1     => '#ff007f',
@@ -215,27 +216,27 @@ sub handleAudioStream {
                 return;
             }
         } elsif ($u =~ m{^https?://}i) {
+            my ($started, $pending) = (0, '');
             my $http = Slim::Networking::Async::HTTP->new;
             $http->send_request({
-                request   => HTTP::Request->new(GET => $u),
-                onHeaders => sub {
-                    my $ares = shift;
-                    my $ct = $ares->header('Content-Type') || $t->content_type || 'audio/mpeg';
-                    $response->code(200);
-                    $response->header('Content-Type' => $ct);
-                    $response->header('Cache-Control' => 'no-cache');
-                    $httpClient->send_response($response);
-                },
-                onBody    => sub {
-                    my ($ares, $chunk) = @_;
-                    if ($httpClient && $httpClient->connected) {
-                        syswrite($httpClient, $chunk) if length($chunk);
-                    } else {
-                        $http->disconnect;
+                request  => HTTP::Request->new(GET => $u),
+                onStream => sub {
+                    my ($self, $buf) = @_;
+                    return 0 unless $httpClient->connected;
+                    if (!$started++) {
+                        $response->code(200);
+                        $response->header('Content-Type' => $self->response->header('Content-Type') || 'audio/mpeg');
+                        $response->header('Cache-Control' => 'no-cache');
+                        $response->header('Connection' => 'close');
+                        $httpClient->send_response($response);
                     }
+                    $pending .= $$buf if defined $$buf;
+                    my $sent = syswrite($httpClient, $pending);
+                    substr($pending, 0, $sent) = '' if $sent;
+                    return length($pending) < 2_000_000;
                 },
-                onFinish  => sub { $httpClient->close if ($httpClient && $httpClient->connected); },
-                onError   => sub { $httpClient->close if ($httpClient && $httpClient->connected); },
+                onBody   => sub { $httpClient->close; },
+                onError  => sub { $httpClient->close; },
             });
             return;
         }
@@ -244,39 +245,6 @@ sub handleAudioStream {
     $response->header('Content-Type' => 'text/plain');
     $response->header('Content-Length' => 18);
     $httpClient->send_response($response, \"Unsupported Stream");
-}
-
-sub handleAudioStream {
-    my ($httpClient, $response) = @_;
-    my $uri = $response->request->uri;
-    my ($playerId) = $uri =~ /player=([^&]+)/;
-    $playerId =~ s/%3A/:/gi if $playerId;
-    my $client = resolveClient(undef, $playerId);
-    my ($tid) = $uri =~ /track_id=(-?[0-9]+)/;
-    my $t = ($tid && $tid > 0) ? eval { Slim::Schema->resultset('Track')->find($tid) } : undef;
-    if (!$t && $client && $client->playingSong()) {
-        my $cur = $client->playingSong()->track();
-        $t = $cur if ($cur && (!$tid || "$tid" eq ($cur->id . "")));
-        if (!$t) {
-            my $idx = Slim::Player::Source::playingSongIndex($client);
-            my $nxt = Slim::Player::Playlist::song($client, $idx + 1);
-            $nxt = Slim::Schema->objectForUrl($nxt) if ($nxt && !ref($nxt));
-            $t = $nxt if ($nxt && (!$tid || "$tid" eq ($nxt->id . "")));
-        }
-    }
-    if ($t) {
-        my $u = $t->url;
-        $u =~ s|^tmp://|file://|i;
-        my $fp = Slim::Utils::Misc::pathFromFileURL($u);
-        if ($fp && -e $fp) {
-            Slim::Web::HTTP::sendStreamingFile($httpClient, $response, $t->content_type, $fp);
-            return;
-        }
-    }
-    $response->code(404);
-    $response->header('Content-Type' => 'text/plain');
-    $response->header('Content-Length' => 9);
-    $httpClient->send_response($response, \"Not Found");
 }
 
 1;
