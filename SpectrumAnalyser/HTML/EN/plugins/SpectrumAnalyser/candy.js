@@ -72,10 +72,13 @@
     c.drawImage(src, 0, 0, src.width, floor * r, 0, 0, s.w, floor); c.restore();
     var room = window.saMirrorRoom || 0;
     if (!room) return;
-    var base = Math.max.apply(null, s.bands.map(function (b) { return b.pT + b.uH; })) + 16;
-    c.save(); c.translate(0, base * 2); c.scale(1, -1);
-    c.globalAlpha = 0.28; c.filter = 'blur(2px)';
-    c.drawImage(src, 0, (base - room) * r, src.width, room * r, 0, base - room, s.w, room); c.restore();
+    // Reflect the foot of each row of graphs, starting just below its frequency labels.
+    var bottoms = s.bands.map(function (b) { return b.pT + b.uH; }).filter(function (y, i, all) { return all.indexOf(y) === i; });
+    bottoms.forEach(function (y) {
+      c.save(); c.translate(0, y + 18); c.scale(1, -1);
+      c.globalAlpha = 0.28; c.filter = 'blur(2px)';
+      c.drawImage(src, 0, (y - room) * r, src.width, room * r, 0, -room, s.w, room); c.restore();
+    });
   }
   function ridgeline(s, floor) {
     var c = s.ctx, b = s.bands[0], now = performance.now();
@@ -106,7 +109,8 @@
   }
   window.saCandy = function (s) {
     colours(s);
-    window.saMirrorRoom = opt.glow && opt.view === 'normal' ? Math.round(s.h * 0.14) : 0;
+    var stacked = s.bands.some(function (b) { return b.pT > s.h * 0.25; });
+    window.saMirrorRoom = opt.glow && opt.view === 'normal' ? Math.round(s.h * (stacked ? 0.09 : 0.14)) : 0;
     info.style.display = opt.view === 'ambient' ? 'none' : '';
     if (!s.bands.length) return;
     var floor = s.h - (window.saReserve || 0);
