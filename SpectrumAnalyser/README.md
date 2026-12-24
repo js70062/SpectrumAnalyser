@@ -5,7 +5,7 @@ A real-time, calibrated 4K web spectrum analyser, live oscilloscope, and stereo 
 ![New Gold Dream Butterfly Prism & VFD Meter](ngd.png)
 
 **Author:** Justin Stringfellow  
-**Version:** 2.4.1
+**Version:** 2.4.2
 
 ## Features
 - **Studio RTA Calibration & Advanced Tuning:** 16,384-point FFT with logarithmic scaling (45 Hz – 16 kHz), configurable transient smoothing, spectral tilt (dB/octave), noise floor, ceiling headroom, and latency sync offset.
